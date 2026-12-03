@@ -1,0 +1,23 @@
+name: persislabs_persis_times
+description: >-
+  Pelengkap persis_times untuk Dart/Flutter: rumus tingkat aplikasi PERSIS TIMES (kriteria Odeh, Yallop, MABIMS,
+  Turki/KHGT, peta visibilitas hilal, model Kastner, jarak Vincenty, hari raya, fase Bulan) dan API bertipe.
+version: 0.1.0
+repository: https://github.com/PersisLabs/persis-times-dart
+issue_tracker: https://github.com/PersisLabs/persis-times-dart/issues
+topics:
+  - prayer-times
+  - hijri
+  - astronomy
+  - qibla
+  - islamic
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  persis_times: ^1.0.47
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.25.0

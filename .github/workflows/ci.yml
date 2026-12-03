@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (Dart ${{ matrix.sdk }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # SDK minimum (sama dengan persis_times) + stable; libm Linux amd64/arm64 dan macOS.
+        sdk: ["3.8.1", stable]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: ${{ matrix.sdk }}
+      - run: dart pub get
+      - name: Unduh fixture paritas (versi + sha256 dipin di testdata/fixtures.lock.json)
+        run: ./scripts/fetch-fixtures.sh
+      - name: dart format
+        if: matrix.sdk == 'stable'
+        run: dart format --output=none --set-exit-if-changed .
+      - name: dart analyze
+        run: dart analyze --fatal-infos
+      - name: Uji paritas + API (zona waktu mesin tidak boleh berpengaruh)
+        run: |
+          TZ=UTC dart test
+          TZ=Asia/Jakarta dart test test/extras_hari_raya_parity_test.dart test/api_nyaman_test.dart
+          TZ=America/Los_Angeles dart test test/extras_hari_raya_parity_test.dart test/api_nyaman_test.dart
+      - name: Contoh README sinkron (output identik di semua platform)
+        run: ./scripts/readme-examples.py --check
+      - name: Paket siap terbit
+        if: matrix.sdk == 'stable'
+        run: dart pub publish --dry-run

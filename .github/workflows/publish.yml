@@ -1,0 +1,14 @@
+name: Publish
+
+# Terbit ke pub.dev saat tag vX.Y.Z didorong, lewat automated publishing (OIDC GitHub Actions, tanpa token).
+# Syarat sekali: rilis pertama dipublikasikan manual (`dart pub publish`), lalu di pub.dev → package → Admin →
+# Automated publishing: aktifkan GitHub Actions, repository PersisLabs/persis-times-dart, tag pattern v{{version}}.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+jobs:
+  publish:
+    permissions:
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
